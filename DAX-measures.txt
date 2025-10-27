@@ -1,0 +1,60 @@
+#Total Sales Amount
+EVALUATE
+ROW(
+    "Sales Amount",
+    [Sales Amount]
+)
+
+#Total uniq order
+EVALUATE
+ROW("Uniq_Order",
+     DISTINCTCOUNT(Sales[Order Number])
+)
+
+#Total uniq customer
+EVALUATE
+ROW(
+    "Uniq_Customer",
+      DISTINCTCOUNT(Customer[Customer Code])
+)
+
+#Total sales and order count by country
+EVALUATE
+SUMMARIZECOLUMNS (
+                    Customer[CountryRegion],
+                    FILTER(Customer, Customer[CountryRegion]="United States"),
+                    "Sales",[Sales Amount],
+                    "Order",Distinctcount(Sales[Order Number])
+                    )
+
+#Total sales in last year
+EVALUATE
+ROW(
+    "Sales Last Year",
+    Calculate([Sales Amount],SAMEPERIODLASTYEAR ('Date'[Date])))
+
+# sales % of each brand
+EVALUATE
+VAR total_b = CALCULATE ([Sales Amount], ALL('Product'[Brand]))
+RETURN
+SUMMARIZECOLUMNS ('Product'[Brand],
+                   "% of each brand",DIVIDE([Sales Amount],total_b))
+
+#Adding a profit column
+EVALUATE
+ADDCOLUMNS (Sales,"Profit",[Sales Amount]-[Total Cost])
+
+#Looking for top 10 slaes customer
+EVALUATE
+TOPN(10,Summarizecolumns(Customer[Name],
+                           "Sales", [Sales Amount]))
+
+#Avg price over 100 product                         
+EVALUATE
+FILTER(
+    SUMMARIZECOLUMNS(
+        'Product'[Product Name],
+        "Avg Price", AVERAGE('Sales'[Unit Price])
+    ),
+    [Avg Price] > 100
+)
